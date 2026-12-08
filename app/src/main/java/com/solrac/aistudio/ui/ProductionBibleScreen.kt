@@ -237,6 +237,7 @@ private fun ProductionBibleEditor(context: Context, projectId: String) {
             continuity = it
             ProductionProjectStore.writeBible(context, projectId, "continuity", it)
         }
+        ProductionScenesScreen(context, projectId)
         Text(
             "Privacidad: la Biblia permanece en el almacenamiento privado de la aplicación. Todavía no se envía a ningún servicio ni modelo.",
             style = MaterialTheme.typography.labelSmall,
