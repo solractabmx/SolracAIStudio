@@ -20,8 +20,10 @@ The repository starts with a Kotlin + Jetpack Compose Android application shell.
 - Private-storage HTTPS downloader with optional SHA-256 verification.
 - Initial screens for workspaces, synchronization and test bench.
 - Local production-project manager with separate production bibles.
-- JSON project backup export/import through Android's document picker, including scene data.
-- Per-project scene manager with descriptions, cast, dialogue, visual references and production status.
+- JSON project backup export/import through Android's document picker, including character and scene data.
+- Per-project character manager with appearance, personality, wardrobe, voice, visual reference and continuity notes.
+- Per-project scene manager with descriptions, dialogue, visual references, production status and direct links to character records.
+- Version 3 JSON backups include the production bible, character records and scenes; imports remap character IDs so scene links remain valid. Version 1 and 2 backups remain supported.
 
 **Important:** no inference engine is wired yet. A model name in the demo catalog is not a promise of Android compatibility. Download entries will only be enabled after verifying the exact artifact, official source, license, checksum, runtime and device requirements.
 
