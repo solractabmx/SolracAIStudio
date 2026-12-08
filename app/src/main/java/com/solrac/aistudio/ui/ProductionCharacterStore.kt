@@ -70,7 +70,9 @@ object ProductionCharacterStore {
 
     fun exportCharacters(context: Context, projectId: String): JSONArray {
         val result = JSONArray()
-        characters(context, projectId).forEach { result.put(toJson(it)) }
+        characters(context, projectId).forEach { character ->
+            result.put(toJson(character).apply { remove("visualImagePath") })
+        }
         return result
     }
 
