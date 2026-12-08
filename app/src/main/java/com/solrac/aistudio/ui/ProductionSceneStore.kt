@@ -14,7 +14,8 @@ data class ProductionScene(
     val dialogue: String,
     val referenceImage: String,
     val status: String,
-    val characterIds: List<String> = emptyList()
+    val characterIds: List<String> = emptyList(),
+    val visualImagePath: String = ""
 )
 
 object ProductionSceneStore {
@@ -39,7 +40,8 @@ object ProductionSceneStore {
                     dialogue = item.optString("dialogue"),
                     referenceImage = item.optString("referenceImage"),
                     status = item.optString("status", "Idea"),
-                    characterIds = item.optJSONArray("characterIds")?.let { ids -> (0 until ids.length()).map { ids.optString(it) } } ?: emptyList()
+                    characterIds = item.optJSONArray("characterIds")?.let { ids -> (0 until ids.length()).map { ids.optString(it) } } ?: emptyList(),
+                    visualImagePath = item.optString("visualImagePath")
                 )
             }.sortedBy { it.number }
         } catch (_: Exception) {
@@ -87,6 +89,7 @@ object ProductionSceneStore {
                 put("referenceImage", scene.referenceImage)
                 put("status", scene.status)
                 put("characterIds", JSONArray(scene.characterIds))
+                put("visualImagePath", scene.visualImagePath)
             })
         }
         return result
@@ -107,7 +110,8 @@ object ProductionSceneStore {
                 status = item.optString("status", "Idea"),
                 characterIds = item.optJSONArray("characterIds")?.let { ids ->
                     (0 until ids.length()).mapNotNull { characterIdMap[ids.optString(it)] }
-                } ?: emptyList()
+                } ?: emptyList(),
+                visualImagePath = item.optString("visualImagePath")
             )
         }
         persist(context, projectId, imported)
