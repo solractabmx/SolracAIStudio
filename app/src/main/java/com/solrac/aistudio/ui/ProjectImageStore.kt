@@ -67,9 +67,9 @@ object ProjectImageStore {
         val directory = File(context.filesDir, "production_media/$projectId")
         if (!directory.exists() && !directory.mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de imágenes")
         val extension = fileName.substringAfterLast('.', "img").takeIf { it.matches(Regex("[A-Za-z0-9]{1,8}")) } ?: "img"
-        val target = File(directory, "\${UUID.randomUUID()}.$extension")
+        val target = File(directory, "${UUID.randomUUID()}.$extension")
         FileOutputStream(target).use { it.write(bytes) }
-        return "production_media/$projectId/\${target.name}"
+        return "production_media/$projectId/${target.name}"
     }
 
     fun resolve(context: Context, relativePath: String): File? {
