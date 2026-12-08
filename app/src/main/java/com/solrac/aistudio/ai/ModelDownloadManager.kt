@@ -11,16 +11,18 @@ import java.security.MessageDigest
 /**
  * Descargador inicial a almacenamiento privado.
  * Acepta únicamente HTTPS y permite validar SHA-256 cuando el catálogo lo proporciona.
- * Antes de producción hay que añadir descarga reanudable, cuotas, cancelación y catálogo firmado.
+ * No habilita descargas desde fichas sin una fuente verificada.
  */
 class ModelDownloadManager(context: Context) {
     private val modelDir = File(context.filesDir, "models").apply { mkdirs() }
 
     suspend fun download(modelId: String, sourceUrl: String, expectedSha256: String? = null): File =
         withContext(Dispatchers.IO) {
-            require(sourceUrl.startsWith("https://")) { "Solo se permiten fuentes HTTPS." }
-            require(modelId.matches(Regex("[A-Za-z0-9._-]+"))) { "Identificador inválido." }
-            val target = File(modelDir, "$modelId.model")
+            validateId(modelId)
+            require(sourceUrl.startsWith("https://", ignoreCase = true)) {
+                "Solo se permiten fuentes HTTPS."
+            }
+            val target = modelFile(modelId)
             val temp = File(modelDir, "$modelId.download")
             val connection = (URL(sourceUrl).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 20_000
@@ -34,8 +36,10 @@ class ModelDownloadManager(context: Context) {
                     temp.outputStream().buffered().use { output -> input.copyTo(output) }
                 }
                 expectedSha256?.let {
+                    require(it.matches(Regex("[A-Fa-f0-9]{64}"))) { "SHA-256 esperado inválido." }
                     check(sha256(temp).equals(it, ignoreCase = true)) { "SHA-256 no coincide." }
                 }
+                if (target.exists()) check(target.delete()) { "No se pudo reemplazar el modelo anterior." }
                 check(temp.renameTo(target)) { "No se pudo finalizar la descarga." }
                 target
             } catch (error: Exception) {
@@ -46,9 +50,28 @@ class ModelDownloadManager(context: Context) {
             }
         }
 
+    fun modelFile(modelId: String): File {
+        validateId(modelId)
+        return File(modelDir, "$modelId.model")
+    }
+
+    fun isInstalled(modelId: String): Boolean = modelFile(modelId).let { it.isFile && it.length() > 0L }
+
+    fun installedModels(): Set<String> = modelDir.listFiles()
+        ?.filter { it.isFile && it.extension == "model" && it.length() > 0L }
+        ?.map { it.nameWithoutExtension }
+        ?.toSet()
+        ?: emptySet()
+
+    fun modelSizeBytes(modelId: String): Long = modelFile(modelId).takeIf { it.isFile }?.length() ?: 0L
+
     fun delete(modelId: String): Boolean {
-        require(modelId.matches(Regex("[A-Za-z0-9._-]+")))
-        return File(modelDir, "$modelId.model").delete()
+        val file = modelFile(modelId)
+        return !file.exists() || file.delete()
+    }
+
+    private fun validateId(modelId: String) {
+        require(modelId.matches(Regex("[A-Za-z0-9._-]+"))) { "Identificador inválido." }
     }
 
     private fun sha256(file: File): String {
