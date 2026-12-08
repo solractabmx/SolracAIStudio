@@ -14,7 +14,8 @@ data class ProductionCharacter(
     val wardrobe: String,
     val voice: String,
     val visualReference: String,
-    val continuityNotes: String
+    val continuityNotes: String,
+    val visualImagePath: String = ""
 )
 
 object ProductionCharacterStore {
@@ -38,7 +39,8 @@ object ProductionCharacterStore {
                     wardrobe = item.optString("wardrobe"),
                     voice = item.optString("voice"),
                     visualReference = item.optString("visualReference"),
-                    continuityNotes = item.optString("continuityNotes")
+                    continuityNotes = item.optString("continuityNotes"),
+                    visualImagePath = item.optString("visualImagePath")
                 )
             }.sortedBy { it.name.lowercase() }
         } catch (_: Exception) { emptyList() }
@@ -56,7 +58,7 @@ object ProductionCharacterStore {
             id = UUID.randomUUID().toString(),
             name = "Nuevo personaje",
             ageAndRole = "", appearance = "", personality = "", wardrobe = "",
-            voice = "", visualReference = "", continuityNotes = ""
+            voice = "", visualReference = "", continuityNotes = "", visualImagePath = ""
         )
         save(context, projectId, character)
         return character
@@ -100,6 +102,7 @@ object ProductionCharacterStore {
         put("voice", character.voice)
         put("visualReference", character.visualReference)
         put("continuityNotes", character.continuityNotes)
+        put("visualImagePath", character.visualImagePath)
     }
 
     private fun fromJson(item: JSONObject, id: String) = ProductionCharacter(
@@ -111,7 +114,8 @@ object ProductionCharacterStore {
         wardrobe = item.optString("wardrobe"),
         voice = item.optString("voice"),
         visualReference = item.optString("visualReference"),
-        continuityNotes = item.optString("continuityNotes")
+        continuityNotes = item.optString("continuityNotes"),
+        visualImagePath = item.optString("visualImagePath")
     )
 
     private fun persist(context: Context, projectId: String, characters: List<ProductionCharacter>) {
