@@ -29,10 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ProductionScenesScreen(context: Context, projectId: String) {
+fun ProductionScenesScreen(context: Context, projectId: String, characterRevision: Int = 0) {
     var refresh by remember(projectId) { mutableStateOf(0) }
     val scenes = remember(projectId, refresh) { ProductionSceneStore.scenes(context, projectId) }
-    val characterList = remember(projectId, refresh) {
+    val characterList = remember(projectId, refresh, characterRevision) {
         ProductionCharacterStore.characters(context, projectId)
     }
     var editing by remember(projectId) { mutableStateOf<ProductionScene?>(null) }
