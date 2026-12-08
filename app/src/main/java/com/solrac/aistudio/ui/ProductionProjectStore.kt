@@ -136,6 +136,48 @@ object ProductionProjectStore {
         editor.putBoolean(marker, true).apply()
     }
 
+    fun exportProject(context: Context, projectId: String): String {
+        val project = projects(context).firstOrNull { it.id == projectId }
+            ?: throw IllegalArgumentException("El proyecto ya no existe")
+        val bible = JSONObject()
+        bibleFields.forEach { field -> bible.put(field, readBible(context, projectId, field)) }
+        return JSONObject().apply {
+            put("format", "solrac-ai-studio-project")
+            put("version", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("project", JSONObject().apply {
+                put("name", project.name)
+                put("createdAt", project.createdAt)
+                put("bible", bible)
+            })
+        }.toString(2)
+    }
+
+    fun importProject(context: Context, jsonText: String): ProductionProject {
+        require(jsonText.length <= 5_000_000) { "El respaldo supera el límite de 5 MB" }
+        val root = JSONObject(jsonText)
+        require(root.optString("format") == "solrac-ai-studio-project") {
+            "El archivo no es un respaldo de Solrac AI Studio"
+        }
+        require(root.optInt("version") == 1) { "La versión del respaldo no es compatible" }
+        val source = root.getJSONObject("project")
+        val name = source.optString("name").trim().take(80)
+        require(name.isNotBlank()) { "El respaldo no contiene un nombre de proyecto" }
+        val bible = source.optJSONObject("bible") ?: JSONObject()
+        val now = System.currentTimeMillis()
+        val imported = ProductionProject(UUID.randomUUID().toString(), name, now, now)
+        val all = projects(context)
+        val editor = prefs(context).edit()
+        bibleFields.forEach { field ->
+            editor.putString("${BIBLE_PREFIX}${imported.id}_$field", bible.optString(field, ""))
+        }
+        editor.putLong("${BIBLE_PREFIX}${imported.id}_updated_at", now)
+        editor.putString("active_project_id", imported.id)
+        editor.apply()
+        saveProjects(context, all + imported)
+        return imported
+    }
+
     private fun saveProjects(context: Context, projects: List<ProductionProject>) {
         val array = JSONArray()
         projects.forEach { project ->
