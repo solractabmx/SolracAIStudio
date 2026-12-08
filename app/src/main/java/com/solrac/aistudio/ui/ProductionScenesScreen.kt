@@ -139,7 +139,9 @@ private fun SceneEditorDialog(
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             try {
+                val previous = imagePath
                 imagePath = ProjectImageStore.copyIntoProject(context, projectId, uri)
+                if (previous != scene.visualImagePath) ProjectImageStore.delete(context, previous)
             } catch (error: Exception) {
                 Toast.makeText(context, error.message ?: "No se pudo guardar la imagen", Toast.LENGTH_LONG).show()
             }
@@ -148,7 +150,10 @@ private fun SceneEditorDialog(
     val statuses = listOf("Idea", "Guion", "Lista para producir", "En producción", "Revisión", "Aprobada")
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (imagePath != scene.visualImagePath) ProjectImageStore.delete(context, imagePath)
+            onDismiss()
+        },
         title = { Text("Editar escena ${scene.number}") },
         text = {
             Column(
@@ -221,6 +226,9 @@ private fun SceneEditorDialog(
                 ))
             }) { Text("Guardar") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+        dismissButton = { TextButton(onClick = {
+            if (imagePath != scene.visualImagePath) ProjectImageStore.delete(context, imagePath)
+            onDismiss()
+        }) { Text("Cancelar") } }
     )
 }
