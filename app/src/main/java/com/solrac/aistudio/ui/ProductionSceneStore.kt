@@ -99,7 +99,7 @@ object ProductionSceneStore {
         val imported = (0 until array.length()).mapNotNull { index ->
             val item = array.optJSONObject(index) ?: return@mapNotNull null
             ProductionScene(
-                id = UUID.randomUUID().toString(),
+                id = item.optString("id").takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) } ?: UUID.randomUUID().toString(),
                 number = index + 1,
                 title = item.optString("title", "Escena ${index + 1}"),
                 description = item.optString("description"),
