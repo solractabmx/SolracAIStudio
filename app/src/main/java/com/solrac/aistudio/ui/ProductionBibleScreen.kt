@@ -188,7 +188,7 @@ private fun ProductionBibleEditor(context: Context, projectId: String) {
     var locations by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "locations")) }
     var visualStyle by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "visual_style")) }
     var dialogueStyle by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "dialogue_style")) }
-    var continuity by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "continuity")) }
+    var continuity by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "continuity")) }\n    var characterRevision by remember(projectId) { mutableStateOf(0) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 20.dp),
