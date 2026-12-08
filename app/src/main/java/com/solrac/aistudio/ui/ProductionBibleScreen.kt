@@ -1,6 +1,9 @@
 package com.solrac.aistudio.ui
 
 import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +43,36 @@ fun ProductionBibleScreen() {
     var dialog by remember { mutableStateOf("") }
     var projectName by remember { mutableStateOf("") }
 
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val json = ProductionProjectStore.exportProject(context, activeProject.id)
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(json) }
+                    ?: throw IllegalStateException("No se pudo crear el archivo")
+                Toast.makeText(context, "Respaldo exportado correctamente", Toast.LENGTH_LONG).show()
+            } catch (error: Exception) {
+                Toast.makeText(context, error.message ?: "No se pudo exportar el proyecto", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: throw IllegalStateException("No se pudo leer el archivo")
+                val imported = ProductionProjectStore.importProject(context, json)
+                refresh++
+                Toast.makeText(context, "Proyecto importado: ${imported.name}", Toast.LENGTH_LONG).show()
+            } catch (error: Exception) {
+                Toast.makeText(context, error.message ?: "No se pudo importar el respaldo", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text("Proyectos de producción", style = MaterialTheme.typography.titleLarge)
         Text(
@@ -78,6 +111,24 @@ fun ProductionBibleScreen() {
                 Text("Eliminar")
             }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    val safeName = activeProject.name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    exportLauncher.launch("$safeName.solrac.json")
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text("Exportar respaldo") }
+            Button(
+                onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+                modifier = Modifier.weight(1f)
+            ) { Text("Importar respaldo") }
+        }
+        Text(
+            "Los respaldos incluyen la Biblia de este proyecto. Guárdalos en Drive, memoria externa o compártelos para trasladarlos a otro teléfono.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         key(activeProject.id) {
             ProductionBibleEditor(context, activeProject.id)
         }
