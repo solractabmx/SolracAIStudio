@@ -41,7 +41,7 @@ object ProductionSceneStore {
                     referenceImage = item.optString("referenceImage"),
                     status = item.optString("status", "Idea"),
                     characterIds = item.optJSONArray("characterIds")?.let { ids -> (0 until ids.length()).map { ids.optString(it) } } ?: emptyList(),
-                    visualImagePath = item.optString("visualImagePath")
+                    visualImagePath = ""
                 )
             }.sortedBy { it.number }
         } catch (_: Exception) {
