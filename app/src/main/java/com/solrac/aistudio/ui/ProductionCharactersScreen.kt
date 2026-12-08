@@ -142,7 +142,9 @@ private fun CharacterEditorDialog(
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             try {
+                val previous = imagePath
                 imagePath = ProjectImageStore.copyIntoProject(context, projectId, uri)
+                if (previous != character.visualImagePath) ProjectImageStore.delete(context, previous)
             } catch (error: Exception) {
                 Toast.makeText(context, error.message ?: "No se pudo guardar la imagen", Toast.LENGTH_LONG).show()
             }
@@ -150,7 +152,10 @@ private fun CharacterEditorDialog(
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (imagePath != character.visualImagePath) ProjectImageStore.delete(context, imagePath)
+            onDismiss()
+        },
         title = { Text("Ficha de personaje") },
         text = {
             Column(
@@ -192,6 +197,9 @@ private fun CharacterEditorDialog(
                 ))
             }) { Text("Guardar") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+        dismissButton = { TextButton(onClick = {
+            if (imagePath != character.visualImagePath) ProjectImageStore.delete(context, imagePath)
+            onDismiss()
+        }) { Text("Cancelar") } }
     )
 }
