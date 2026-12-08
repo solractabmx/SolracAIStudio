@@ -59,6 +59,19 @@ object ProjectImageStore {
         }
     }
 
+
+    fun copyBytesIntoProject(context: Context, projectId: String, fileName: String, bytes: ByteArray): String {
+        require(projectId.matches(Regex("[A-Za-z0-9._-]+"))) { "Identificador de proyecto no válido" }
+        require(fileName.matches(Regex("[A-Za-z0-9._-]{1,100}"))) { "Nombre de imagen no válido" }
+        require(bytes.isNotEmpty() && bytes.size <= MAX_IMAGE_BYTES) { "La imagen supera el límite de 15 MB o está vacía" }
+        val directory = File(context.filesDir, "production_media/$projectId")
+        if (!directory.exists() && !directory.mkdirs()) throw IllegalStateException("No se pudo crear la carpeta de imágenes")
+        val extension = fileName.substringAfterLast('.', "img").takeIf { it.matches(Regex("[A-Za-z0-9]{1,8}")) } ?: "img"
+        val target = File(directory, "\${UUID.randomUUID()}.$extension")
+        FileOutputStream(target).use { it.write(bytes) }
+        return "production_media/$projectId/\${target.name}"
+    }
+
     fun resolve(context: Context, relativePath: String): File? {
         if (relativePath.isBlank() || relativePath.contains("..")) return null
         val root = File(context.filesDir, "production_media").canonicalFile
