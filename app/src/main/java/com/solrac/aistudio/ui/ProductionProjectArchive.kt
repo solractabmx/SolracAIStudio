@@ -42,18 +42,26 @@ object ProductionProjectArchive {
         root.put("media", media)
 
         ZipOutputStream(output).use { zip ->
-            zip.putNextEntry(ZipEntry("project.json"))
-            zip.write(root.toString().toByteArray(Charsets.UTF_8))
-            zip.closeEntry()
-
+            var archiveBytes = 0L
             for (i in 0 until media.length()) {
                 val item = media.getJSONObject(i)
                 val file = ProjectImageStore.resolve(context, item.getString("sourcePath")) ?: continue
                 require(file.length() <= MAX_IMAGE_BYTES) { "Una imagen supera el límite de 15 MB" }
+                archiveBytes += file.length()
+                require(archiveBytes <= MAX_ARCHIVE_BYTES) { "El respaldo supera el límite de 100 MB" }
                 zip.putNextEntry(ZipEntry(item.getString("entry")))
                 file.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
+                item.remove("sourcePath")
             }
+
+            val jsonBytes = root.toString().toByteArray(Charsets.UTF_8)
+            require(archiveBytes + jsonBytes.size <= MAX_ARCHIVE_BYTES) {
+                "El respaldo supera el límite de 100 MB"
+            }
+            zip.putNextEntry(ZipEntry("project.json"))
+            zip.write(jsonBytes)
+            zip.closeEntry()
             zip.finish()
         }
     }
