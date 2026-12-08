@@ -110,7 +110,7 @@ object ProductionSceneStore {
                 characterIds = item.optJSONArray("characterIds")?.let { ids ->
                     (0 until ids.length()).mapNotNull { characterIdMap[ids.optString(it)] }
                 } ?: emptyList(),
-                visualImagePath = ""
+                visualImagePath = item.optString("visualImagePath")
             )
         }
         persist(context, projectId, imported)
