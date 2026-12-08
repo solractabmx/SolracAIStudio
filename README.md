@@ -19,6 +19,8 @@ The repository starts with a Kotlin + Jetpack Compose Android application shell.
 - Demonstration model catalog (not downloadable yet).
 - Private-storage HTTPS downloader with optional SHA-256 verification.
 - Initial screens for workspaces, synchronization and test bench.
+- Local production-project manager with separate production bibles.
+- JSON project backup export/import through Android's document picker.
 
 **Important:** no inference engine is wired yet. A model name in the demo catalog is not a promise of Android compatibility. Download entries will only be enabled after verifying the exact artifact, official source, license, checksum, runtime and device requirements.
 
@@ -40,5 +42,5 @@ The project is licensed under Apache-2.0. Contributions are welcome. Please incl
 1. Verified remote model catalog and robust download manager.
 2. Device compatibility checks and model inventory.
 3. Real local text and Piper voice adapters.
-4. Project memory and orchestration.
+4. Project memory, project backup/restore and orchestration.
 5. Image/video engines, timeline and MP4 export.
