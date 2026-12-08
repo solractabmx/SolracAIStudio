@@ -76,7 +76,7 @@ fun ProductionBibleScreen() {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text("Proyectos de producción", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Cada proyecto mantiene su propia biblia, personajes, escenarios y continuidad.",
+            "Cada proyecto mantiene su propia biblia, fichas de personajes, escenas y continuidad.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -125,7 +125,7 @@ fun ProductionBibleScreen() {
             ) { Text("Importar respaldo") }
         }
         Text(
-            "Los respaldos incluyen la Biblia de este proyecto. Guárdalos en Drive, memoria externa o compártelos para trasladarlos a otro teléfono.",
+            "El respaldo incluye la Biblia, fichas de personajes y escenas vinculadas. Las referencias visuales guardadas como URL o texto se conservan; las imágenes binarias aún no se empaquetan.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -237,6 +237,7 @@ private fun ProductionBibleEditor(context: Context, projectId: String) {
             continuity = it
             ProductionProjectStore.writeBible(context, projectId, "continuity", it)
         }
+        ProductionCharactersScreen(context, projectId)
         ProductionScenesScreen(context, projectId)
         Text(
             "Privacidad: la Biblia permanece en el almacenamiento privado de la aplicación. Todavía no se envía a ningún servicio ni modelo.",
