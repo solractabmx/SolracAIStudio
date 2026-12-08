@@ -73,6 +73,31 @@ fun ProductionBibleScreen() {
         }
     }
 
+
+    val zipExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null) try {
+            context.contentResolver.openOutputStream(uri)?.use { ProductionProjectArchive.export(context, activeProject.id, it) }
+                ?: throw IllegalStateException("No se pudo crear el ZIP")
+            Toast.makeText(context, "Respaldo ZIP con imágenes exportado", Toast.LENGTH_LONG).show()
+        } catch (error: Exception) {
+            Toast.makeText(context, error.message ?: "No se pudo exportar el ZIP", Toast.LENGTH_LONG).show()
+        }
+    }
+    val zipImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) try {
+            val imported = context.contentResolver.openInputStream(uri)?.use { ProductionProjectArchive.import(context, it) }
+                ?: throw IllegalStateException("No se pudo leer el ZIP")
+            refresh++
+            Toast.makeText(context, "Proyecto e imágenes importados: \${imported.name}", Toast.LENGTH_LONG).show()
+        } catch (error: Exception) {
+            Toast.makeText(context, error.message ?: "No se pudo importar el ZIP", Toast.LENGTH_LONG).show()
+        }
+    }
+
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text("Proyectos de producción", style = MaterialTheme.typography.titleLarge)
         Text(
@@ -124,8 +149,16 @@ fun ProductionBibleScreen() {
                 modifier = Modifier.weight(1f)
             ) { Text("Importar respaldo") }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                val safeName = activeProject.name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                zipExportLauncher.launch("$safeName.solrac.zip")
+            }, modifier = Modifier.weight(1f)) { Text("Exportar ZIP + imágenes") }
+            Button(onClick = { zipImportLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                modifier = Modifier.weight(1f)) { Text("Importar ZIP") }
+        }
         Text(
-            "El respaldo incluye la Biblia, fichas de personajes y escenas vinculadas. Las imágenes elegidas se guardan de forma privada en el teléfono y no se incluyen todavía en el archivo JSON.",
+            "El JSON conserva los datos y textos. El ZIP incluye la Biblia, personajes, escenas y sus imágenes de referencia para trasladar la producción completa.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
