@@ -92,7 +92,7 @@ fun ProductionBibleScreen() {
             val imported = context.contentResolver.openInputStream(uri)?.use { ProductionProjectArchive.import(context, it) }
                 ?: throw IllegalStateException("No se pudo leer el ZIP")
             refresh++
-            Toast.makeText(context, "Proyecto e imágenes importados: \${imported.name}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Proyecto e imágenes importados: ${imported.name}", Toast.LENGTH_LONG).show()
         } catch (error: Exception) {
             Toast.makeText(context, error.message ?: "No se pudo importar el ZIP", Toast.LENGTH_LONG).show()
         }
