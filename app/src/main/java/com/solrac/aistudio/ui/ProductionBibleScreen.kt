@@ -125,7 +125,7 @@ fun ProductionBibleScreen() {
             ) { Text("Importar respaldo") }
         }
         Text(
-            "El respaldo incluye la Biblia, fichas de personajes y escenas vinculadas. Las referencias visuales guardadas como URL o texto se conservan; las imágenes binarias aún no se empaquetan.",
+            "El respaldo incluye la Biblia, fichas de personajes y escenas vinculadas. Las imágenes elegidas se guardan de forma privada en el teléfono y no se incluyen todavía en el archivo JSON.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
