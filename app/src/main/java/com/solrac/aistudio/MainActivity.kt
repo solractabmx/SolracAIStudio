@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.solrac.aistudio.ai.ModelCatalog
 import com.solrac.aistudio.ai.ModelCategory
 import com.solrac.aistudio.ai.ModelInfo
+import com.solrac.aistudio.ui.ModelLibraryScreen
 import com.solrac.aistudio.ui.StudioTheme
 
 class MainActivity : ComponentActivity() {
@@ -67,7 +68,7 @@ private fun StudioApp() {
             }
             when (screen) {
                 Screen.HOME -> HomeScreen({ screen = Screen.MODELS }, { screen = Screen.WORKSPACES }, { screen = Screen.TESTS })
-                Screen.MODELS -> ModelsScreen()
+                Screen.MODELS -> ModelLibraryScreen()
                 Screen.WORKSPACES -> WorkspacesScreen()
                 Screen.SYNC -> SyncScreen()
                 Screen.TESTS -> TestsScreen()
