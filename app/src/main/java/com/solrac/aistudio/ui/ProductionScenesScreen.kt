@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +80,11 @@ fun ProductionScenesScreen(context: Context, projectId: String) {
                         if (scene.description.isNotBlank()) {
                             Text(scene.description, style = MaterialTheme.typography.bodySmall)
                         }
+                        val linkedNames = ProductionCharacterStore.characters(context, projectId)
+                            .filter { it.id in scene.characterIds }.joinToString { it.name }
+                        if (linkedNames.isNotBlank()) {
+                            Text("Fichas vinculadas: $linkedNames", style = MaterialTheme.typography.bodySmall)
+                        }
                         if (scene.characters.isNotBlank()) {
                             Text("Personajes: ${scene.characters}", style = MaterialTheme.typography.bodySmall)
                         }
@@ -137,7 +143,7 @@ private fun SceneEditorDialog(
     var characters by remember(scene.id) { mutableStateOf(scene.characters) }
     var dialogue by remember(scene.id) { mutableStateOf(scene.dialogue) }
     var reference by remember(scene.id) { mutableStateOf(scene.referenceImage) }
-    var status by remember(scene.id) { mutableStateOf(scene.status) }
+    var status by remember(scene.id) { mutableStateOf(scene.status) }\n    var selectedCharacterIds by remember(scene.id) { mutableStateOf(scene.characterIds.toSet()) }
     var statusMenu by remember { mutableStateOf(false) }
     val statuses = listOf("Idea", "Guion", "Lista para producir", "En producción", "Revisión", "Aprobada")
 
