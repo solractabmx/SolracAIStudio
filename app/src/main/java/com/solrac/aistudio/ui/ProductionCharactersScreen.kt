@@ -87,6 +87,7 @@ fun ProductionCharactersScreen(
                 ProductionCharacterStore.save(context, projectId, it)
                 editing = null
                 refresh++
+                onCharactersChanged()
             }
         )
     }
@@ -101,6 +102,7 @@ fun ProductionCharactersScreen(
                     ProductionCharacterStore.delete(context, projectId, character.id)
                     deleting = null
                     refresh++
+                    onCharactersChanged()
                 }) { Text("Eliminar") }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancelar") } }
