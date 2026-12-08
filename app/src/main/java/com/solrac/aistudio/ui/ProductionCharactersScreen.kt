@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ProductionCharactersScreen(context: Context, projectId: String) {
+fun ProductionCharactersScreen(\n    context: Context,\n    projectId: String,\n    onCharactersChanged: () -> Unit = {}\n) {
     var refresh by remember(projectId) { mutableStateOf(0) }
     val characters = remember(projectId, refresh) {
         ProductionCharacterStore.characters(context, projectId)
