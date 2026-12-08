@@ -1,1 +1,44 @@
-# SolracAIStudio
+# Solrac AI Studio
+
+Open-source Android application for coordinating local AI engines for audiovisual production.
+
+## Current status: foundation / prototype
+
+The repository starts with a Kotlin + Jetpack Compose Android application shell. It is intentionally modular: model weights are not bundled into the APK.
+
+### Planned capabilities
+- Separate workspaces for text, image, video and voice.
+- Model catalog with verified source URLs, licenses, sizes, hashes and device requirements.
+- Model download, installation, testing and removal.
+- Individual engine tests and multi-engine workflow tests.
+- Shared project memory and an orchestrator for script/scene continuity.
+- Timeline editing and local video export.
+
+### Current implementation
+- Android app skeleton and navigation.
+- Demonstration model catalog (not downloadable yet).
+- Private-storage HTTPS downloader with optional SHA-256 verification.
+- Initial screens for workspaces, synchronization and test bench.
+
+**Important:** no inference engine is wired yet. A model name in the demo catalog is not a promise of Android compatibility. Download entries will only be enabled after verifying the exact artifact, official source, license, checksum, runtime and device requirements.
+
+## Build
+- JDK 17
+- Android SDK 35
+- Android Gradle Plugin 8.7.3
+- Kotlin 2.0.21
+
+Open this repository as a Gradle project in Android Studio or a compatible IDE such as CodeAssist.
+
+## Package
+`com.solrac.aistudio`
+
+## Open source and contributions
+The project is licensed under Apache-2.0. Contributions are welcome. Please include device details, Android version, logs and reproduction steps when reporting runtime issues.
+
+## Roadmap
+1. Verified remote model catalog and robust download manager.
+2. Device compatibility checks and model inventory.
+3. Real local text and Piper voice adapters.
+4. Project memory and orchestration.
+5. Image/video engines, timeline and MP4 export.
