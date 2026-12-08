@@ -188,7 +188,8 @@ private fun ProductionBibleEditor(context: Context, projectId: String) {
     var locations by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "locations")) }
     var visualStyle by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "visual_style")) }
     var dialogueStyle by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "dialogue_style")) }
-    var continuity by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "continuity")) }\n    var characterRevision by remember(projectId) { mutableStateOf(0) }
+    var continuity by remember(projectId) { mutableStateOf(ProductionProjectStore.readBible(context, projectId, "continuity")) }
+    var characterRevision by remember(projectId) { mutableStateOf(0) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 20.dp),
@@ -237,8 +238,8 @@ private fun ProductionBibleEditor(context: Context, projectId: String) {
             continuity = it
             ProductionProjectStore.writeBible(context, projectId, "continuity", it)
         }
-        ProductionCharactersScreen(context, projectId)
-        ProductionScenesScreen(context, projectId)
+        ProductionCharactersScreen(context, projectId) { characterRevision++ }
+        ProductionScenesScreen(context, projectId, characterRevision)
         Text(
             "Privacidad: la Biblia permanece en el almacenamiento privado de la aplicación. Todavía no se envía a ningún servicio ni modelo.",
             style = MaterialTheme.typography.labelSmall,
