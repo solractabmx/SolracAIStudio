@@ -97,6 +97,8 @@ object ProductionProjectStore {
         bibleFields.forEach { editor.remove("${BIBLE_PREFIX}${id}_$it") }
         editor.remove("${BIBLE_PREFIX}${id}_updated_at")
         editor.apply()
+        context.applicationContext.getSharedPreferences("production_scenes", Context.MODE_PRIVATE)
+            .edit().remove("scenes_${id}").apply()
         saveProjects(context, remaining)
         if (p.getString("active_project_id", null) == id) {
             p.edit().putString("active_project_id", remaining.first().id).apply()
