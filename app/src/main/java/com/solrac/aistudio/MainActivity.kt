@@ -18,6 +18,7 @@ import com.solrac.aistudio.ai.ModelCatalog
 import com.solrac.aistudio.ai.ModelCategory
 import com.solrac.aistudio.ai.ModelInfo
 import com.solrac.aistudio.ui.ModelLibraryScreen
+import com.solrac.aistudio.ui.ProductionBibleScreen
 import com.solrac.aistudio.ui.StudioTheme
 
 class MainActivity : ComponentActivity() {
@@ -183,23 +184,7 @@ private fun WorkspacesScreen() {
 
 @Composable
 private fun SyncScreen() {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Sincronización del proyecto", style = MaterialTheme.typography.headlineSmall)
-        Text("El coordinador compartirá guion maestro, personajes, escenas, diálogos y reglas de continuidad.")
-        Card {
-            Column(Modifier.padding(16.dp)) {
-                Text("AI Orchestrator", style = MaterialTheme.typography.titleMedium)
-                Text("Pendiente de conectar motores y memoria de proyecto.")
-            }
-        }
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Sync, null)
-            Spacer(Modifier.width(8.dp))
-            Text("Sincronizar (requiere motores)")
-        }
-        Text("No fusiona los modelos: coordina tareas, comparte contexto y valida resultados.",
-            style = MaterialTheme.typography.bodySmall)
-    }
+    ProductionBibleScreen()
 }
 
 @Composable
