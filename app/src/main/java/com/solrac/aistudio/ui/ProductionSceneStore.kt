@@ -13,7 +13,8 @@ data class ProductionScene(
     val characters: String,
     val dialogue: String,
     val referenceImage: String,
-    val status: String
+    val status: String,
+    val characterIds: List<String> = emptyList()
 )
 
 object ProductionSceneStore {
@@ -37,7 +38,8 @@ object ProductionSceneStore {
                     characters = item.optString("characters"),
                     dialogue = item.optString("dialogue"),
                     referenceImage = item.optString("referenceImage"),
-                    status = item.optString("status", "Idea")
+                    status = item.optString("status", "Idea"),
+                    characterIds = item.optJSONArray("characterIds")?.let { ids -> (0 until ids.length()).map { ids.optString(it) } } ?: emptyList()
                 )
             }.sortedBy { it.number }
         } catch (_: Exception) {
@@ -84,12 +86,13 @@ object ProductionSceneStore {
                 put("dialogue", scene.dialogue)
                 put("referenceImage", scene.referenceImage)
                 put("status", scene.status)
+                put("characterIds", JSONArray(scene.characterIds))
             })
         }
         return result
     }
 
-    fun importScenes(context: Context, projectId: String, array: JSONArray?) {
+    fun importScenes(context: Context, projectId: String, array: JSONArray?, characterIdMap: Map<String, String> = emptyMap()) {
         if (array == null) return
         val imported = (0 until array.length()).mapNotNull { index ->
             val item = array.optJSONObject(index) ?: return@mapNotNull null
@@ -101,7 +104,10 @@ object ProductionSceneStore {
                 characters = item.optString("characters"),
                 dialogue = item.optString("dialogue"),
                 referenceImage = item.optString("referenceImage"),
-                status = item.optString("status", "Idea")
+                status = item.optString("status", "Idea"),
+                characterIds = item.optJSONArray("characterIds")?.let { ids ->
+                    (0 until ids.length()).mapNotNull { characterIdMap[ids.optString(it)] }
+                } ?: emptyList()
             )
         }
         persist(context, projectId, imported)
