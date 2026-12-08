@@ -101,6 +101,7 @@ object ProductionProjectStore {
             .edit().remove("scenes_${id}").apply()
         context.applicationContext.getSharedPreferences("production_characters", Context.MODE_PRIVATE)
             .edit().remove("characters_${id}").apply()
+        ProjectImageStore.deleteProject(context, id)
         saveProjects(context, remaining)
         if (p.getString("active_project_id", null) == id) {
             p.edit().putString("active_project_id", remaining.first().id).apply()
