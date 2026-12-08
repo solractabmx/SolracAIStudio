@@ -89,7 +89,6 @@ object ProductionSceneStore {
                 put("referenceImage", scene.referenceImage)
                 put("status", scene.status)
                 put("characterIds", JSONArray(scene.characterIds))
-                put("visualImagePath", scene.visualImagePath)
             })
         }
         return result
@@ -111,7 +110,7 @@ object ProductionSceneStore {
                 characterIds = item.optJSONArray("characterIds")?.let { ids ->
                     (0 until ids.length()).mapNotNull { characterIdMap[ids.optString(it)] }
                 } ?: emptyList(),
-                visualImagePath = item.optString("visualImagePath")
+                visualImagePath = ""
             )
         }
         persist(context, projectId, imported)
@@ -130,6 +129,7 @@ object ProductionSceneStore {
                 put("referenceImage", scene.referenceImage)
                 put("status", scene.status)
                 put("characterIds", JSONArray(scene.characterIds))
+                put("visualImagePath", scene.visualImagePath)
             })
         }
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
