@@ -1,6 +1,9 @@
 package com.solrac.aistudio.ui
 
 import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,6 +64,7 @@ fun ProductionScenesScreen(context: Context, projectId: String, characterRevisio
                 val linkedNames = characterList.filter { it.id in scene.characterIds }.joinToString { it.name }
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        if (scene.visualImagePath.isNotBlank()) ProjectImagePreview(context, scene.visualImagePath)
                         Text("Escena ${scene.number}: ${scene.title}", style = MaterialTheme.typography.titleMedium)
                         Text(scene.status, color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelMedium)
@@ -80,10 +84,15 @@ fun ProductionScenesScreen(context: Context, projectId: String, characterRevisio
 
     editing?.let { scene ->
         SceneEditorDialog(
+            context = context,
+            projectId = projectId,
             scene = scene,
             availableCharacters = characterList,
             onDismiss = { editing = null },
             onSave = {
+                if (scene.visualImagePath != it.visualImagePath) {
+                    ProjectImageStore.delete(context, scene.visualImagePath)
+                }
                 ProductionSceneStore.save(context, projectId, it)
                 editing = null
                 refresh++
@@ -99,6 +108,7 @@ fun ProductionScenesScreen(context: Context, projectId: String, characterRevisio
             confirmButton = {
                 TextButton(onClick = {
                     ProductionSceneStore.delete(context, projectId, scene.id)
+                    ProjectImageStore.delete(context, scene.visualImagePath)
                     deleting = null
                     refresh++
                 }) { Text("Eliminar") }
@@ -110,6 +120,8 @@ fun ProductionScenesScreen(context: Context, projectId: String, characterRevisio
 
 @Composable
 private fun SceneEditorDialog(
+    context: Context,
+    projectId: String,
     scene: ProductionScene,
     availableCharacters: List<ProductionCharacter>,
     onDismiss: () -> Unit,
@@ -120,9 +132,19 @@ private fun SceneEditorDialog(
     var characterNotes by remember(scene.id) { mutableStateOf(scene.characters) }
     var dialogue by remember(scene.id) { mutableStateOf(scene.dialogue) }
     var reference by remember(scene.id) { mutableStateOf(scene.referenceImage) }
+    var imagePath by remember(scene.id) { mutableStateOf(scene.visualImagePath) }
     var status by remember(scene.id) { mutableStateOf(scene.status) }
     var selectedCharacterIds by remember(scene.id) { mutableStateOf(scene.characterIds.toSet()) }
     var statusMenu by remember { mutableStateOf(false) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            try {
+                imagePath = ProjectImageStore.copyIntoProject(context, projectId, uri)
+            } catch (error: Exception) {
+                Toast.makeText(context, error.message ?: "No se pudo guardar la imagen", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     val statuses = listOf("Idea", "Guion", "Lista para producir", "En producción", "Revisión", "Aprobada")
 
     AlertDialog(
@@ -133,6 +155,16 @@ private fun SceneEditorDialog(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (imagePath.isNotBlank()) ProjectImagePreview(context, imagePath)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { imagePicker.launch("image/*") }) {
+                        Text(if (imagePath.isBlank()) "Elegir imagen" else "Cambiar imagen")
+                    }
+                    if (imagePath.isNotBlank()) {
+                        TextButton(onClick = { imagePath = "" }) { Text("Quitar") }
+                    }
+                }
+                Text("Referencia visual guardada localmente en este proyecto.", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(title, { title = it }, label = { Text("Título") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(description, { description = it }, label = { Text("Descripción y acción") },
@@ -161,7 +193,7 @@ private fun SceneEditorDialog(
                 OutlinedTextField(dialogue, { dialogue = it }, label = { Text("Diálogos y narración") },
                     minLines = 2, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(reference, { reference = it },
-                    label = { Text("Referencia visual (URL o nota)") },
+                    label = { Text("Referencia adicional (URL o nota)") },
                     modifier = Modifier.fillMaxWidth())
                 Text("Estado", style = MaterialTheme.typography.labelMedium)
                 OutlinedButton(onClick = { statusMenu = true }) { Text(status) }
@@ -184,7 +216,8 @@ private fun SceneEditorDialog(
                     dialogue = dialogue,
                     referenceImage = reference,
                     status = status,
-                    characterIds = selectedCharacterIds.toList()
+                    characterIds = selectedCharacterIds.toList(),
+                    visualImagePath = imagePath
                 ))
             }) { Text("Guardar") }
         },
