@@ -161,7 +161,7 @@ object ProductionProjectStore {
         }.toString(2)
     }
 
-    fun importProject(context: Context, jsonText: String): ProductionProject {
+    fun importProject(context: Context, jsonText: String, projectIdOverride: String? = null): ProductionProject {
         require(jsonText.length <= 5_000_000) { "El respaldo supera el límite de 5 MB" }
         val root = JSONObject(jsonText)
         require(root.optString("format") == "solrac-ai-studio-project") {
@@ -174,7 +174,7 @@ object ProductionProjectStore {
         require(name.isNotBlank()) { "El respaldo no contiene un nombre de proyecto" }
         val bible = source.optJSONObject("bible") ?: JSONObject()
         val now = System.currentTimeMillis()
-        val imported = ProductionProject(UUID.randomUUID().toString(), name, now, now)
+        val imported = ProductionProject(projectIdOverride ?: UUID.randomUUID().toString(), name, now, now)
         val all = projects(context)
         val editor = prefs(context).edit()
         bibleFields.forEach { field ->
