@@ -125,6 +125,7 @@ object ProductionSceneStore {
                 put("dialogue", scene.dialogue)
                 put("referenceImage", scene.referenceImage)
                 put("status", scene.status)
+                put("characterIds", JSONArray(scene.characterIds))
             })
         }
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
