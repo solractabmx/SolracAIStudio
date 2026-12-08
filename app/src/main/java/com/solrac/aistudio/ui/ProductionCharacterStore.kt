@@ -86,7 +86,7 @@ object ProductionCharacterStore {
         val imported = (0 until array.length()).mapNotNull { index ->
             val item = array.optJSONObject(index) ?: return@mapNotNull null
             val oldId = item.optString("id")
-            val newId = UUID.randomUUID().toString()
+            val newId = oldId.takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) } ?: UUID.randomUUID().toString()
             if (oldId.isNotBlank()) remapped[oldId] = newId
             fromJson(item, newId)
         }
